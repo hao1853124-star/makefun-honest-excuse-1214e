@@ -56,6 +56,13 @@ def audit(line: str) -> list[str]:
         problems.append("own it from the first word: 'I spent'")
     if not line.endswith("."):
         problems.append("end with a full stop, not a plea")
+    if line.count("overcomplicat") != 2:
+        problems.append("the overcomplication must be built once and deleted once")
+    for blame in ("you ", "your ", "they ", "the team"):
+        if blame in line.lower():
+            problems.append(f"honest means no blame-shifting: {blame.strip()!r}")
+    if not 20 <= len(line.split()) <= 32:
+        problems.append("long enough to confess, short enough to survive the meeting")
     return problems
 
 
@@ -66,6 +73,8 @@ def main() -> int:
         raise SystemExit("entry rejected: " + "; ".join(problems))
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "entry.txt").write_text(line, encoding="utf-8")
+    if (OUT / "entry.txt").read_bytes() != ENTRY.read_bytes():
+        raise SystemExit("round-trip check failed: output bytes differ")
     print(f"OK: {len(line)} chars, three acts intact -> {OUT / 'entry.txt'}")
     return 0
 
